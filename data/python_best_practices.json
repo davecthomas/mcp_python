@@ -1,0 +1,137 @@
+{
+  "python_best_practices": {
+    "general_coding": {
+      "naming_conventions": {
+        "description": "Follow PEP 8 naming conventions for consistency",
+        "examples": {
+          "variables_and_functions": "use_snake_case",
+          "classes": "UsePascalCase",
+          "constants": "USE_UPPER_CASE",
+          "private_methods": "_leading_underscore",
+          "code": "class UserAccount:\n    MAX_LOGIN_ATTEMPTS = 3\n    \n    def __init__(self, username: str):\n        self.username = username\n        self._password_hash = None\n    \n    def _hash_password(self, password: str) -> str:\n        return hash(password)\n    \n    def authenticate(self, password: str) -> bool:\n        return self._hash_password(password) == self._password_hash"
+        }
+      },
+      "type_hints": {
+        "description": "Always use type hints for better code clarity and IDE support",
+        "examples": {
+          "basic_types": "def calculate_total(price: float, quantity: int) -> float:\n    return price * quantity",
+          "optional_types": "from typing import Optional\n\ndef find_user(user_id: int) -> Optional[dict]:\n    user = database.get(user_id)\n    return user if user else None",
+          "complex_types": "from typing import List, Dict, Union\n\ndef process_data(items: List[Dict[str, Union[str, int]]]) -> Dict[str, List[int]]:\n    result = {}\n    for item in items:\n        key = str(item['category'])\n        value = int(item['value'])\n        result.setdefault(key, []).append(value)\n    return result"
+        }
+      },
+      "error_handling": {
+        "description": "Use specific exceptions and proper error handling",
+        "examples": {
+          "specific_exceptions": "try:\n    user_data = fetch_user(user_id)\n    process_user(user_data)\nexcept ValueError as e:\n    logger.error(f\"Invalid user data: {e}\")\n    raise\nexcept ConnectionError as e:\n    logger.error(f\"Database connection failed: {e}\")\n    return None\nexcept Exception as e:\n    logger.critical(f\"Unexpected error: {e}\")\n    raise",
+          "custom_exceptions": "class UserNotFoundError(Exception):\n    \"\"\"Raised when user is not found in database.\"\"\"\n    pass\n\nclass InvalidCredentialsError(Exception):\n    \"\"\"Raised when authentication fails.\"\"\"\n    pass\n\ndef authenticate_user(username: str, password: str) -> dict:\n    user = find_user(username)\n    if not user:\n        raise UserNotFoundError(f\"User {username} not found\")\n    if not verify_password(password, user['password_hash']):\n        raise InvalidCredentialsError(\"Invalid password\")\n    return user",
+          "context_managers": "from contextlib import contextmanager\n\n@contextmanager\ndef database_transaction():\n    conn = get_connection()\n    try:\n        yield conn\n        conn.commit()\n    except Exception:\n        conn.rollback()\n        raise\n    finally:\n        conn.close()\n\nwith database_transaction() as conn:\n    conn.execute(\"INSERT INTO users VALUES (?, ?)\", (name, email))"
+        }
+      },
+      "documentation": {
+        "description": "Write clear docstrings following Google or NumPy style",
+        "examples": {
+          "function_docstring": "def calculate_discount(price: float, discount_percent: float, min_price: float = 0) -> float:\n    \"\"\"Calculate the final price after applying discount.\n    \n    Args:\n        price: Original price of the item\n        discount_percent: Discount percentage (0-100)\n        min_price: Minimum price threshold, defaults to 0\n    \n    Returns:\n        Final price after discount applied\n    \n    Raises:\n        ValueError: If discount_percent is not between 0 and 100\n    \n    Examples:\n        >>> calculate_discount(100, 20)\n        80.0\n        >>> calculate_discount(100, 20, min_price=85)\n        85.0\n    \"\"\"\n    if not 0 <= discount_percent <= 100:\n        raise ValueError(\"Discount must be between 0 and 100\")\n    \n    discounted = price * (1 - discount_percent / 100)\n    return max(discounted, min_price)",
+          "class_docstring": "class UserRepository:\n    \"\"\"Repository for managing user data operations.\n    \n    This class provides methods for CRUD operations on user entities,\n    handling database connections and query execution.\n    \n    Attributes:\n        connection: Database connection instance\n        cache: In-memory cache for frequently accessed users\n    \n    Example:\n        >>> repo = UserRepository(db_connection)\n        >>> user = repo.get_by_id(123)\n        >>> repo.update(user)\n    \"\"\"\n    \n    def __init__(self, connection):\n        self.connection = connection\n        self.cache = {}"
+        }
+      },
+      "list_comprehensions": {
+        "description": "Use list comprehensions for cleaner, more Pythonic code",
+        "examples": {
+          "basic": "# Bad\nsquares = []\nfor x in range(10):\n    squares.append(x**2)\n\n# Good\nsquares = [x**2 for x in range(10)]",
+          "with_condition": "# Filter even numbers and square them\neven_squares = [x**2 for x in range(10) if x % 2 == 0]",
+          "nested": "# Flatten nested list\nmatrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nflattened = [num for row in matrix for num in row]",
+          "dict_comprehension": "# Create dict from list\nusers = [{'id': 1, 'name': 'Alice'}, {'id': 2, 'name': 'Bob'}]\nuser_dict = {user['id']: user['name'] for user in users}"
+        }
+      },
+      "context_managers": {
+        "description": "Use context managers for resource management",
+        "examples": {
+          "file_handling": "# Always use with statement for files\nwith open('data.txt', 'r') as f:\n    content = f.read()\n    process(content)\n# File automatically closed",
+          "multiple_resources": "with open('input.txt', 'r') as infile, open('output.txt', 'w') as outfile:\n    for line in infile:\n        outfile.write(line.upper())",
+          "custom_context_manager": "class Timer:\n    def __enter__(self):\n        self.start = time.time()\n        return self\n    \n    def __exit__(self, *args):\n        self.end = time.time()\n        self.duration = self.end - self.start\n        print(f\"Elapsed: {self.duration:.2f}s\")\n\nwith Timer():\n    expensive_operation()"
+        }
+      }
+    },
+    "fastapi_best_practices": {
+      "project_structure": {
+        "description": "Organize FastAPI projects with clear separation of concerns",
+        "example": "app/\n├── __init__.py\n├── main.py              # FastAPI app initialization\n├── config.py            # Configuration and settings\n├── dependencies.py      # Dependency injection\n├── models/\n│   ├── __init__.py\n│   ├── user.py         # SQLAlchemy models\n│   └── product.py\n├── schemas/\n│   ├── __init__.py\n│   ├── user.py         # Pydantic schemas\n│   └── product.py\n├── routers/\n│   ├── __init__.py\n│   ├── users.py        # User endpoints\n│   └── products.py     # Product endpoints\n├── services/\n│   ├── __init__.py\n│   ├── user_service.py # Business logic\n│   └── auth_service.py\n└── database.py          # Database connection"
+      },
+      "pydantic_models": {
+        "description": "Use Pydantic models for request/response validation",
+        "examples": {
+          "basic_schema": "from pydantic import BaseModel, Field, EmailStr\nfrom typing import Optional\nfrom datetime import datetime\n\nclass UserBase(BaseModel):\n    email: EmailStr\n    username: str = Field(..., min_length=3, max_length=50)\n    full_name: Optional[str] = None\n\nclass UserCreate(UserBase):\n    password: str = Field(..., min_length=8)\n\nclass UserResponse(UserBase):\n    id: int\n    is_active: bool\n    created_at: datetime\n    \n    class Config:\n        from_attributes = True",
+          "validation": "from pydantic import BaseModel, validator, Field\n\nclass ProductCreate(BaseModel):\n    name: str = Field(..., min_length=1, max_length=100)\n    price: float = Field(..., gt=0)\n    quantity: int = Field(..., ge=0)\n    \n    @validator('price')\n    def price_must_have_two_decimals(cls, v):\n        if round(v, 2) != v:\n            raise ValueError('Price must have at most 2 decimal places')\n        return v\n    \n    @validator('name')\n    def name_must_not_contain_special_chars(cls, v):\n        if not v.replace(' ', '').isalnum():\n            raise ValueError('Name must contain only letters and numbers')\n        return v"
+        }
+      },
+      "dependency_injection": {
+        "description": "Use FastAPI's dependency injection for reusable components",
+        "examples": {
+          "database_dependency": "from fastapi import Depends\nfrom sqlalchemy.orm import Session\n\ndef get_db():\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()\n\n@app.get(\"/users/{user_id}\")\nasync def get_user(user_id: int, db: Session = Depends(get_db)):\n    user = db.query(User).filter(User.id == user_id).first()\n    if not user:\n        raise HTTPException(status_code=404, detail=\"User not found\")\n    return user",
+          "authentication": "from fastapi.security import OAuth2PasswordBearer\n\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\nasync def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):\n    credentials_exception = HTTPException(\n        status_code=401,\n        detail=\"Could not validate credentials\",\n        headers={\"WWW-Authenticate\": \"Bearer\"},\n    )\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        user_id: int = payload.get(\"sub\")\n        if user_id is None:\n            raise credentials_exception\n    except JWTError:\n        raise credentials_exception\n    \n    user = db.query(User).filter(User.id == user_id).first()\n    if user is None:\n        raise credentials_exception\n    return user\n\n@app.get(\"/users/me\")\nasync def read_users_me(current_user: User = Depends(get_current_user)):\n    return current_user",
+          "pagination": "from typing import Optional\n\nclass PaginationParams:\n    def __init__(self, skip: int = 0, limit: int = 100):\n        self.skip = skip\n        self.limit = min(limit, 100)  # Max 100 items\n\n@app.get(\"/items/\")\nasync def list_items(\n    pagination: PaginationParams = Depends(),\n    db: Session = Depends(get_db)\n):\n    items = db.query(Item).offset(pagination.skip).limit(pagination.limit).all()\n    return items"
+        }
+      },
+      "error_handling": {
+        "description": "Implement proper error handling with HTTP exceptions",
+        "examples": {
+          "http_exceptions": "from fastapi import HTTPException, status\n\n@app.get(\"/users/{user_id}\")\nasync def get_user(user_id: int, db: Session = Depends(get_db)):\n    user = db.query(User).filter(User.id == user_id).first()\n    if not user:\n        raise HTTPException(\n            status_code=status.HTTP_404_NOT_FOUND,\n            detail=f\"User with id {user_id} not found\"\n        )\n    return user",
+          "custom_exception_handler": "from fastapi import Request\nfrom fastapi.responses import JSONResponse\n\nclass UserNotFoundError(Exception):\n    def __init__(self, user_id: int):\n        self.user_id = user_id\n\n@app.exception_handler(UserNotFoundError)\nasync def user_not_found_handler(request: Request, exc: UserNotFoundError):\n    return JSONResponse(\n        status_code=404,\n        content={\n            \"message\": f\"User {exc.user_id} not found\",\n            \"error_code\": \"USER_NOT_FOUND\"\n        }\n    )",
+          "validation_error_handler": "from fastapi.exceptions import RequestValidationError\nfrom fastapi.responses import JSONResponse\n\n@app.exception_handler(RequestValidationError)\nasync def validation_exception_handler(request: Request, exc: RequestValidationError):\n    return JSONResponse(\n        status_code=422,\n        content={\n            \"message\": \"Validation error\",\n            \"errors\": exc.errors()\n        }\n    )"
+        }
+      },
+      "async_operations": {
+        "description": "Use async/await for I/O-bound operations",
+        "examples": {
+          "async_endpoint": "import httpx\n\n@app.get(\"/external-data/{item_id}\")\nasync def get_external_data(item_id: int):\n    async with httpx.AsyncClient() as client:\n        response = await client.get(f\"https://api.example.com/items/{item_id}\")\n        return response.json()",
+          "async_database": "from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine\nfrom sqlalchemy.ext.asyncio import async_sessionmaker\n\nengine = create_async_engine(\"postgresql+asyncpg://user:pass@localhost/db\")\nAsyncSessionLocal = async_sessionmaker(engine, class_=AsyncSession)\n\nasync def get_async_db():\n    async with AsyncSessionLocal() as session:\n        yield session\n\n@app.get(\"/users/{user_id}\")\nasync def get_user(user_id: int, db: AsyncSession = Depends(get_async_db)):\n    result = await db.execute(select(User).filter(User.id == user_id))\n    user = result.scalar_one_or_none()\n    if not user:\n        raise HTTPException(status_code=404, detail=\"User not found\")\n    return user",
+          "background_tasks": "from fastapi import BackgroundTasks\n\ndef send_email(email: str, message: str):\n    # Simulate sending email\n    time.sleep(2)\n    print(f\"Email sent to {email}: {message}\")\n\n@app.post(\"/users/\")\nasync def create_user(\n    user: UserCreate,\n    background_tasks: BackgroundTasks,\n    db: Session = Depends(get_db)\n):\n    db_user = User(**user.dict())\n    db.add(db_user)\n    db.commit()\n    \n    background_tasks.add_task(send_email, user.email, \"Welcome!\")\n    return db_user"
+        }
+      },
+      "router_organization": {
+        "description": "Organize endpoints using APIRouter for modularity",
+        "examples": {
+          "router_definition": "# routers/users.py\nfrom fastapi import APIRouter, Depends, HTTPException\n\nrouter = APIRouter(\n    prefix=\"/users\",\n    tags=[\"users\"],\n    responses={404: {\"description\": \"Not found\"}}\n)\n\n@router.get(\"/\")\nasync def list_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):\n    users = db.query(User).offset(skip).limit(limit).all()\n    return users\n\n@router.post(\"/\", status_code=201)\nasync def create_user(user: UserCreate, db: Session = Depends(get_db)):\n    db_user = User(**user.dict())\n    db.add(db_user)\n    db.commit()\n    db.refresh(db_user)\n    return db_user\n\n@router.get(\"/{user_id}\")\nasync def get_user(user_id: int, db: Session = Depends(get_db)):\n    user = db.query(User).filter(User.id == user_id).first()\n    if not user:\n        raise HTTPException(status_code=404, detail=\"User not found\")\n    return user",
+          "main_app": "# main.py\nfrom fastapi import FastAPI\nfrom routers import users, products, auth\n\napp = FastAPI(\n    title=\"My API\",\n    description=\"API for managing users and products\",\n    version=\"1.0.0\"\n)\n\napp.include_router(auth.router)\napp.include_router(users.router)\napp.include_router(products.router)\n\n@app.get(\"/\")\nasync def root():\n    return {\"message\": \"Welcome to the API\"}"
+        }
+      },
+      "configuration": {
+        "description": "Use Pydantic Settings for configuration management",
+        "examples": {
+          "settings_class": "from pydantic_settings import BaseSettings\nfrom functools import lru_cache\n\nclass Settings(BaseSettings):\n    app_name: str = \"My API\"\n    database_url: str\n    secret_key: str\n    algorithm: str = \"HS256\"\n    access_token_expire_minutes: int = 30\n    \n    class Config:\n        env_file = \".env\"\n        case_sensitive = False\n\n@lru_cache()\ndef get_settings():\n    return Settings()\n\n@app.get(\"/info\")\nasync def info(settings: Settings = Depends(get_settings)):\n    return {\"app_name\": settings.app_name}"
+        }
+      },
+      "middleware": {
+        "description": "Use middleware for cross-cutting concerns",
+        "examples": {
+          "cors_middleware": "from fastapi.middleware.cors import CORSMiddleware\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost:3000\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+          "custom_middleware": "from fastapi import Request\nimport time\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.time()\n    response = await call_next(request)\n    process_time = time.time() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response",
+          "logging_middleware": "import logging\n\nlogger = logging.getLogger(__name__)\n\n@app.middleware(\"http\")\nasync def log_requests(request: Request, call_next):\n    logger.info(f\"{request.method} {request.url}\")\n    try:\n        response = await call_next(request)\n        logger.info(f\"Status: {response.status_code}\")\n        return response\n    except Exception as e:\n        logger.error(f\"Request failed: {e}\")\n        raise"
+        }
+      },
+      "testing": {
+        "description": "Write comprehensive tests using TestClient",
+        "examples": {
+          "basic_test": "from fastapi.testclient import TestClient\nfrom main import app\n\nclient = TestClient(app)\n\ndef test_read_main():\n    response = client.get(\"/\")\n    assert response.status_code == 200\n    assert response.json() == {\"message\": \"Welcome to the API\"}\n\ndef test_create_user():\n    response = client.post(\n        \"/users/\",\n        json={\"email\": \"test@example.com\", \"username\": \"testuser\", \"password\": \"password123\"}\n    )\n    assert response.status_code == 201\n    data = response.json()\n    assert data[\"email\"] == \"test@example.com\"\n    assert \"id\" in data",
+          "test_with_dependency_override": "from fastapi import Depends\n\ndef override_get_db():\n    return MockDatabase()\n\napp.dependency_overrides[get_db] = override_get_db\n\ndef test_get_user():\n    response = client.get(\"/users/1\")\n    assert response.status_code == 200\n    assert response.json()[\"id\"] == 1",
+          "async_test": "import pytest\nfrom httpx import AsyncClient\n\n@pytest.mark.asyncio\nasync def test_async_endpoint():\n    async with AsyncClient(app=app, base_url=\"http://test\") as ac:\n        response = await ac.get(\"/users/\")\n    assert response.status_code == 200"
+        }
+      },
+      "security": {
+        "description": "Implement proper security measures",
+        "examples": {
+          "password_hashing": "from passlib.context import CryptContext\n\npwd_context = CryptContext(schemes=[\"bcrypt\"], deprecated=\"auto\")\n\ndef verify_password(plain_password: str, hashed_password: str) -> bool:\n    return pwd_context.verify(plain_password, hashed_password)\n\ndef get_password_hash(password: str) -> str:\n    return pwd_context.hash(password)",
+          "jwt_tokens": "from datetime import datetime, timedelta\nfrom jose import JWTError, jwt\n\nSECRET_KEY = \"your-secret-key\"\nALGORITHM = \"HS256\"\n\ndef create_access_token(data: dict, expires_delta: timedelta = None):\n    to_encode = data.copy()\n    if expires_delta:\n        expire = datetime.utcnow() + expires_delta\n    else:\n        expire = datetime.utcnow() + timedelta(minutes=15)\n    to_encode.update({\"exp\": expire})\n    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)\n    return encoded_jwt",
+          "rate_limiting": "from slowapi import Limiter, _rate_limit_exceeded_handler\nfrom slowapi.util import get_remote_address\nfrom slowapi.errors import RateLimitExceeded\n\nlimiter = Limiter(key_func=get_remote_address)\napp.state.limiter = limiter\napp.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)\n\n@app.get(\"/limited\")\n@limiter.limit(\"5/minute\")\nasync def limited_endpoint(request: Request):\n    return {\"message\": \"This endpoint is rate limited\"}"
+        }
+      },
+      "documentation": {
+        "description": "Enhance API documentation with detailed descriptions",
+        "examples": {
+          "endpoint_documentation": "@app.post(\n    \"/users/\",\n    response_model=UserResponse,\n    status_code=201,\n    summary=\"Create a new user\",\n    description=\"Create a new user with the provided information. Email must be unique.\",\n    response_description=\"The created user\",\n    tags=[\"users\"]\n)\nasync def create_user(\n    user: UserCreate,\n    db: Session = Depends(get_db)\n):\n    \"\"\"Create a new user in the system.\n    \n    - **email**: unique email address\n    - **username**: unique username (3-50 characters)\n    - **password**: password (minimum 8 characters)\n    - **full_name**: optional full name\n    \"\"\"\n    return create_user_in_db(db, user)",
+          "response_models": "from typing import List\n\n@app.get(\n    \"/users/\",\n    response_model=List[UserResponse],\n    responses={\n        200: {\n            \"description\": \"List of users\",\n            \"content\": {\n                \"application/json\": {\n                    \"example\": [\n                        {\n                            \"id\": 1,\n                            \"email\": \"user@example.com\",\n                            \"username\": \"user1\",\n                            \"is_active\": True\n                        }\n                    ]\n                }\n            }\n        }\n    }\n)\nasync def list_users(skip: int = 0, limit: int = 100):\n    return get_users(skip, limit)"
+        }
+      }
+    }
+  }
+}

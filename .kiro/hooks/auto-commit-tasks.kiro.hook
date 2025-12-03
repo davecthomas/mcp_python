@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Auto-commit on Task Completion",
+  "description": "Monitors tasks.md for changes and generates appropriate git commits with useful commit messages for each completed feature or bug fix, ensuring commits are scoped to individual tasks",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "tasks.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "The tasks.md file has been updated. Please:\n1. Review the git diff of tasks.md to identify which task(s) were marked as completed or modified\n2. Check git status and git diff to see what files have been changed and understand the nature of those changes\n3. Analyze the changed files to determine which ones are functionally related:\n   - Group files that implement the same feature together (e.g., source file + its test file)\n   - Group files that fix the same bug together\n   - Separate infrastructure changes (config, build files) from feature changes unless they're directly related\n   - Keep refactoring commits separate from feature/bug fix commits\n4. For each completed task or functionally related group of changes, create a focused git commit with:\n   - A clear, descriptive commit message following conventional commit format (e.g., \"feat:\", \"fix:\", \"refactor:\", \"test:\", \"docs:\")\n   - Only the files that are functionally related to that specific task/feature\n   - Avoid creating commits that mix unrelated changes or span multiple features\n5. If multiple independent tasks were completed, create separate commits for each one\n6. Ensure each commit message references the specific task from tasks.md for traceability\n7. Before committing, verify that each commit represents a logical, atomic unit of work that could be reviewed or reverted independently"
+  }
+}
